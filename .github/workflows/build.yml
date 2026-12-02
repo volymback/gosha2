@@ -1,0 +1,31 @@
+name: Build Gosha mod
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+      - name: Write project files
+        run: |
+          bash setup.sh
+          mkdir -p src/main/resources/assets/gosha/textures/entity
+          cp "$(ls *.png | head -n 1)" src/main/resources/assets/gosha/textures/entity/gosha.png
+      - name: Build
+        run: gradle build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gosha-mod
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
